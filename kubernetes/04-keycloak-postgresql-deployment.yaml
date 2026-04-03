@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak-postgresql
+  namespace: keycloak
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keycloak-postgresql
+  template:
+    metadata:
+      labels:
+        app: keycloak-postgresql
+    spec:
+      containers:
+        - name: keycloak-postgresql
+          image: ghcr.io/ferretdb/postgres-documentdb:postgres-documentdb:17-0.107.0-ferretdb-2.7.0
+          args:
+            - "-c"
+            - "shared_preload_libraries=pg_cron,pg_documentdb_core,pg_documentdb"
+            - "-c"
+            - "cron.database_name=postgres"
+          env:
+            - name: POSTGRES_USER
+              value: keycloak
+            - name: POSTGRES_PASSWORD
+              value: password
+            - name: POSTGRES_DB
+              value: postgres
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: db-data
+              mountPath: /var/lib/postgresql/data
+        
+        - name: ferretdb
+          image: ghcr.io/ferretdb/ferretdb:2.7.0
+          env:
+            - name: FERRETDB_POSTGRESQL_URL
+              value: "postgresql://keycloak:password@127.0.0.1:5432/postgres?sslmode=disable"
+            - name: FERRETDB_LISTEN_ADDR
+              value: ":27017"
+          ports:
+            - containerPort: 27017
+      volumes:
+        - name: db-data
+          persistentVolumeClaim:
+            claimName: keycloak-pvc
+

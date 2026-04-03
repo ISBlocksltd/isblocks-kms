@@ -1,0 +1,49 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kms-unified-ingress
+  namespace: keycloak
+  annotations:
+    kubernetes.io/ingress.class: public
+    # SSL Passthrough MUST be false for path-based routing to work
+    nginx.ingress.kubernetes.io/ssl-passthrough: "false" 
+    # Changed to HTTP because Spring and React are serving HTTP
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    # Optional: helps with path stripping if the apps don't handle prefixes natively
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: public
+  tls:
+    - hosts:
+        - kms1.isblocks
+      secretName: keycloak-tls
+  rules:
+    - host: kms1.isblocks
+      http:
+        paths:
+          # 1. Keycloak (Auth)
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+          
+          # 2. Spring Boot (API/Backend)
+          - path: /kms
+            pathType: Prefix
+            backend:
+              service:
+                name: spring-boot-app
+                port:
+                  number: 9080
+
+          # 3. React (Frontend) - Must be last as it is the catch-all
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: isblocks-react-dashboard-service
+                port:
+                  number: 80

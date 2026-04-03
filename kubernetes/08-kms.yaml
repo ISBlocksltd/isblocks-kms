@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-boot-app
+  namespace: keycloak
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spring-boot-app
+  template:
+    metadata:
+      labels:
+        app: spring-boot-app
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/isblocksltd/isblocks-spring-kms:latest
+          ports:
+            - containerPort: 9080
+          env:
+            # Tells Spring to look for the config file in the mounted volume
+            - name: SPRING_CONFIG_LOCATION
+              value: "file:/app/config/application.properties"
+          volumeMounts:
+            - name: config-volume
+              mountPath: /app/config
+      volumes:
+        - name: config-volume
+          configMap:
+            name: spring-boot-app-config
+

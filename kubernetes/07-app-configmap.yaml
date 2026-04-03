@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spring-boot-app-config
+  namespace: keycloak
+data:
+  application.properties: |
+    server.port=9080
+    
+    # Keycloak Properties (Updated to internal service)
+    keycloak.auth-server-url=https://kms1.isblocks
+    keycloak.realm=isblockskms
+    keycloak.resource=kms
+    keycloak.public-client=true
+    keycloak.principal-attribute=preferred_username
+    keycloak.enabled=true
+
+    spring.security.oauth2.client.registration.keycloak.client-id=kms
+    spring.security.oauth2.client.registration.keycloak.authorization-grant-type=authorization_code
+    spring.security.oauth2.client.registration.keycloak.scope=openid
+    spring.security.oauth2.client.provider.keycloak.issuer-uri=https://kms1.isblocks/realms/isblockskms
+    spring.security.oauth2.client.provider.keycloak.user-name-attribute=preferred_username
+
+    # Spring Security OAuth2 Resource Server
+    spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://kms1.isblocks/realms/isblockskms/protocol/openid-connect/certs
+    spring.main.allow-bean-definition-overriding=true
+    
+    # MongoDB Link (Pointing to FerretDB Service)
+    spring.mongodb.uri=mongodb://keycloak:password@keycloak-postgresql:27017/postgres?authMechanism=SCRAM-SHA-256
+    spring.mongodb.database=test
+
+    # Remaining Application Properties
+    logging.level.org.springframework.security=TRACE
+    app.cors.allowed-origins=true
+    
+    # LDAP
+    flowable.idm.ldap.enabled=true
+    flowable.idm.ldap.server=ldap://localhost
+    flowable.idm.ldap.port=10389
+    flowable.idm.ldap.user=cn=admin,dc=flowable,dc=org
+    flowable.idm.ldap.password=secret
+    flowable.idm.ldap.base-dn=dc=flowable,dc=org
+
+    # Mail
+    spring.mail.host=smtp.sendgrid.net
+    spring.mail.port=587
+    spring.mail.username=apikey
+    spring.mail.password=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
+    
+    # Stripe & Other
+    isblocks.stripe.secretKey=sk_test_51IYCIGEXgBTdnVl0gMTlhO17MX5sG0LHFdLSMfNDUONKA30EUqnxwKCidOzwGbSbAvL61lLjzRUjoG1hlsbdjlsH00eA2PaDmW
+    springdoc.api-docs.path=/public/api-docs
+    springdoc.swagger-ui.path=/public/swagger-ui.html
+
+    # Custom JWT Auth Converter Properties
+    jwt.auth.converter.resource-id=kms
+    jwt.auth.converter.principal-attribute=preferred_username
+    
+    # Legacy / Custom Filter Properties
+    security.oauth2.resource.filter-order=3
+    spring.main.allow-bean-definition-overriding=true
