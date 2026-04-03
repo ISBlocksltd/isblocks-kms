@@ -1,0 +1,72 @@
+services:
+  keycloak-postgresql:
+    image: ghcr.io/ferretdb/postgres-documentdb:postgres-documentdb:17-0.107.0-ferretdb-2.7.0
+    command: ["-c", "shared_preload_libraries=pg_cron,pg_documentdb_core,pg_documentdb", "-c", "cron.database_name=postgres"]
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postgres
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  ferretdb:
+    image: ghcr.io/ferretdb/ferretdb:2.7.0
+    environment:
+      FERRETDB_POSTGRESQL_URL: "postgresql://keycloak:password@keycloak-postgresql:5432/postgres?sslmode=disable"
+      FERRETDB_LISTEN_ADDR: ":27017"
+    depends_on:
+      - keycloak-postgresql
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start", "--optimized"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: "jdbc:postgresql://keycloak-postgresql:5432/postgres"
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: password
+      KC_HOSTNAME: kms1.isblocks
+      KC_PROXY_HEADERS: xforwarded
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME_PATH: "/auth"
+      KC_HTTP_RELATIVE_PATH: "/auth"
+      KC_HOSTNAME_STRICT: "true"
+    depends_on:
+      - keycloak-postgresql
+
+  spring-boot-app:
+    image: ghcr.io/isblocksltd/isblocks-spring-kms:latest
+    environment:
+      - SPRING_CONFIG_LOCATION=file:/app/config/application.properties
+    volumes:
+      - ./config/application.properties:/app/config/application.properties
+    depends_on:
+      - ferretdb
+
+  dashboard:
+    image: isblocks-react-dashboard:latest
+    environment:
+      - VITE_KEYCLOAK_URL=https://kms1.isblocks/auth
+      - VITE_KEYCLOAK_REALM=isblockskms
+      - VITE_KEYCLOAK_CLIENT_ID=react-dash
+      - VITE_BASEURL=https://kms1.isblocks
+      - VITE_API_END_POINT=https://kms1.isblocks/kms/api/v1
+      - VITE_API_EP=https://kms1.isblocks/kms/api/v1
+
+  proxy:
+    image: nginx:stable-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      # Place your tls.crt and tls.key in the ./certs folder
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - keycloak
+      - spring-boot-app
+      - dashboard
+
+volumes:
+  pg_data:
