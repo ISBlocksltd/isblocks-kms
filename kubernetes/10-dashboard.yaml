@@ -17,7 +17,8 @@ spec:
     spec:
       containers:
       - name: dashboard
-        image: isblocks-react-dashboard:latest
+        image: ghcr.io/isblocksltd/isblocks-react-dashboard:latest
+        imagePullPolicy: Always
         ports:
         - containerPort: 80
         env:

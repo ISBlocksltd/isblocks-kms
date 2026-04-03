@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: keycloak-postgresql
-          image: ghcr.io/ferretdb/postgres-documentdb:postgres-documentdb:17-0.107.0-ferretdb-2.7.0
+          image: ghcr.io/ferretdb/postgres-documentdb:17-0.107.0-ferretdb-2.7.0
           args:
             - "-c"
             - "shared_preload_libraries=pg_cron,pg_documentdb_core,pg_documentdb"
@@ -47,4 +47,3 @@ spec:
         - name: db-data
           persistentVolumeClaim:
             claimName: keycloak-pvc
-
