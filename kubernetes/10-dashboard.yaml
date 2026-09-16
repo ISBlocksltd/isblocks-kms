@@ -23,17 +23,17 @@ spec:
         - containerPort: 80
         env:
         - name: VITE_KEYCLOAK_URL
-          value: "https://kms1.isblocks/auth"
+          value: "https://${DOMAIN}/auth"
         - name: VITE_KEYCLOAK_REALM
           value: "isblockskms"
         - name: VITE_KEYCLOAK_CLIENT_ID
           value: "react-dash"
         - name: VITE_BASEURL
-          value: "https://kms1.isblocks"
+          value: "https://${DOMAIN}"
         - name: VITE_API_END_POINT
-          value: "https://kms1.isblocks/kms/api/v1"
+          value: "https://${DOMAIN}/kms/api/v1"
         - name: VITE_API_EP
-          value: "https://kms1.isblocks/kms/api/v1"
+          value: "https://${DOMAIN}/kms/api/v1"
 ---
 apiVersion: v1
 kind: Service

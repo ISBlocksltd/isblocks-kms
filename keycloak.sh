@@ -45,8 +45,8 @@ curl -s -X POST "$KC_URL/admin/realms/$REALM/clients" \
     \"publicClient\": true,
     \"standardFlowEnabled\": true,
     \"directAccessGrantsEnabled\": true,
-    \"redirectUris\": [\"https://kms1.isblocks/*\"],
-    \"webOrigins\": [\"https://kms1.isblocks\"]
+    \"redirectUris\": [\"https://kms1.isblocks/*\", \"http://localhost:5173/*\"],
+    \"webOrigins\": [\"https://kms1.isblocks\", \"http://localhost:5173\"]
   }"
 
 # 4. Create the User with Password

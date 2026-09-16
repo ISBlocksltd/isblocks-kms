@@ -31,7 +31,7 @@ spec:
             - name: KC_DB_PASSWORD
               value: password
             - name: KC_HOSTNAME
-              value: kms1.isblocks
+              value: ${DOMAIN}
             - name: KC_HTTPS_CERTIFICATE_FILE
               value: /etc/keycloak/tls/tls.crt
             - name: KC_HTTPS_CERTIFICATE_KEY_FILE

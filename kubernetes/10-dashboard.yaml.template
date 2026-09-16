@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: isblocks-react-dashboard
+  namespace: keycloak
+  labels:
+    app: isblocks-react-dashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: isblocks-react-dashboard
+  template:
+    metadata:
+      labels:
+        app: isblocks-react-dashboard
+    spec:
+      containers:
+      - name: dashboard
+        image: ghcr.io/isblocksltd/isblocks-react-dashboard:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+        env:
+        - name: VITE_KEYCLOAK_URL
+          value: "https://kms1.isblocks/auth"
+        - name: VITE_KEYCLOAK_REALM
+          value: "isblockskms"
+        - name: VITE_KEYCLOAK_CLIENT_ID
+          value: "react-dash"
+        - name: VITE_BASEURL
+          value: "https://kms1.isblocks"
+        - name: VITE_API_END_POINT
+          value: "https://kms1.isblocks/kms/api/v1"
+        - name: VITE_API_EP
+          value: "https://kms1.isblocks/kms/api/v1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: isblocks-react-dashboard-service
+  namespace: keycloak
+spec:
+  selector:
+    app: isblocks-react-dashboard
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer

@@ -12,10 +12,10 @@ spec:
   ingressClassName: public
   tls:
     - hosts:
-        - kms1.isblocks
+        - ${DOMAIN}
       secretName: keycloak-tls
   rules:
-    - host: kms1.isblocks
+    - host: ${DOMAIN}
       http:
         paths:
           - path: /auth
@@ -39,10 +39,10 @@ spec:
   ingressClassName: public
   tls:
     - hosts:
-        - kms1.isblocks
+        - ${DOMAIN}
       secretName: keycloak-tls
   rules:
-    - host: kms1.isblocks
+    - host: ${DOMAIN}
       http:
         paths:
           # 1. Spring Boot API

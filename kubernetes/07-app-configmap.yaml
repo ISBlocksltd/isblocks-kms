@@ -8,7 +8,7 @@ data:
     server.port=9080
     
     # Keycloak Properties (Updated to internal service)
-    keycloak.auth-server-url=https://kms1.isblocks
+    keycloak.auth-server-url=https://${DOMAIN}
     keycloak.realm=isblockskms
     keycloak.resource=kms
     keycloak.public-client=true
@@ -18,11 +18,11 @@ data:
     spring.security.oauth2.client.registration.keycloak.client-id=kms
     spring.security.oauth2.client.registration.keycloak.authorization-grant-type=authorization_code
     spring.security.oauth2.client.registration.keycloak.scope=openid
-    spring.security.oauth2.client.provider.keycloak.issuer-uri=https://kms1.isblocks/realms/isblockskms
+    spring.security.oauth2.client.provider.keycloak.issuer-uri=https://${DOMAIN}/realms/isblockskms
     spring.security.oauth2.client.provider.keycloak.user-name-attribute=preferred_username
 
     # Spring Security OAuth2 Resource Server
-    spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://kms1.isblocks/realms/isblockskms/protocol/openid-connect/certs
+    spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://${DOMAIN}/realms/isblockskms/protocol/openid-connect/certs
     spring.main.allow-bean-definition-overriding=true
     
     # MongoDB Link (Pointing to FerretDB Service)
