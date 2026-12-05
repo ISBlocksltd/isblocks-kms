@@ -1,51 +1,56 @@
 services:
+  # PostgreSQL backing Keycloak and the KMS app (isblocks_kms created by init-kms-db.sql)
   keycloak-postgresql:
-    image: ghcr.io/ferretdb/postgres-documentdb:postgres-documentdb:17-0.107.0-ferretdb-2.7.0
-    command: ["-c", "shared_preload_libraries=pg_cron,pg_documentdb_core,pg_documentdb", "-c", "cron.database_name=postgres"]
+    image: postgres:17
     environment:
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: password
       POSTGRES_DB: postgres
     volumes:
       - pg_data:/var/lib/postgresql/data
+      - ./init-kms-db.sql:/docker-entrypoint-initdb.d/init-kms-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
 
-  ferretdb:
-    image: ghcr.io/ferretdb/ferretdb:2.7.0
-    environment:
-      FERRETDB_POSTGRESQL_URL: "postgresql://keycloak:password@keycloak-postgresql:5432/postgres?sslmode=disable"
-      FERRETDB_LISTEN_ADDR: ":27017"
-    depends_on:
-      - keycloak-postgresql
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
-    command: ["start", "--optimized"]
+    # Stock image is not pre-built, so use "start" (not "--optimized"); it builds on first boot
+    command: ["start"]
     environment:
       KC_DB: postgres
       KC_DB_URL: "jdbc:postgresql://keycloak-postgresql:5432/postgres"
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: password
       KC_HOSTNAME: kms1.isblocks
+      KC_HTTP_ENABLED: "true"        # TLS is terminated by the nginx proxy
       KC_PROXY_HEADERS: xforwarded
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
-      KC_HOSTNAME_PATH: "/auth"
       KC_HTTP_RELATIVE_PATH: "/auth"
       KC_HOSTNAME_STRICT: "true"
     depends_on:
-      - keycloak-postgresql
+      keycloak-postgresql:
+        condition: service_healthy
+    restart: unless-stopped
 
   spring-boot-app:
     image: ghcr.io/isblocksltd/isblocks-spring-kms:latest
     environment:
-      - SPRING_CONFIG_LOCATION=file:/app/config/application.properties
+      - SPRING_CONFIG_IMPORT=optional:file:/app/config/application.properties
     volumes:
-      - ./config/application.properties:/app/config/application.properties
+      - ./application.properties:/app/config/application.properties:ro
     depends_on:
-      - ferretdb
+      - keycloak-postgresql
+      - keycloak
+    restart: unless-stopped
 
   dashboard:
-    image: isblocks-react-dashboard:latest
+    image: ghcr.io/isblocksltd/isblocks-react-dashboard:latest
     environment:
       - VITE_KEYCLOAK_URL=https://kms1.isblocks/auth
       - VITE_KEYCLOAK_REALM=isblockskms
@@ -53,6 +58,7 @@ services:
       - VITE_BASEURL=https://kms1.isblocks
       - VITE_API_END_POINT=https://kms1.isblocks/kms/api/v1
       - VITE_API_EP=https://kms1.isblocks/kms/api/v1
+    restart: unless-stopped
 
   proxy:
     image: nginx:stable-alpine
@@ -61,12 +67,13 @@ services:
       - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      # Place your tls.crt and tls.key in the ./certs folder
+      # Place your tls.crt and tls.key (from ca.sh) in the ./certs folder
       - ./certs:/etc/nginx/certs:ro
     depends_on:
       - keycloak
       - spring-boot-app
       - dashboard
+    restart: unless-stopped
 
 volumes:
   pg_data:

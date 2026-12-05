@@ -8,9 +8,5 @@ spec:
     - name: postgres
       port: 5432
       targetPort: 5432
-    - name: mongodb
-      port: 27017
-      targetPort: 27017
   selector:
     app: keycloak-postgresql
-

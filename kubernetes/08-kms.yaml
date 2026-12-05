@@ -16,12 +16,54 @@ spec:
       containers:
         - name: app
           image: ghcr.io/isblocksltd/isblocks-spring-kms:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop:
+                - ALL
           ports:
             - containerPort: 9080
+          readinessProbe:
+            tcpSocket:
+              port: 9080
+            initialDelaySeconds: 45
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 9080
+            initialDelaySeconds: 90
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
           env:
-            # Tells Spring to look for the config file in the mounted volume
-            - name: SPRING_CONFIG_LOCATION
-              value: "file:/app/config/application.properties"
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: spring-boot-app-secrets
+                  key: SPRING_DATASOURCE_PASSWORD
+            - name: SPRING_MAIL_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: spring-boot-app-secrets
+                  key: SPRING_MAIL_USERNAME
+            - name: SPRING_MAIL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: spring-boot-app-secrets
+                  key: SPRING_MAIL_PASSWORD
+            - name: ISBLOCKS_STRIPE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: spring-boot-app-secrets
+                  key: ISBLOCKS_STRIPE_SECRET_KEY
           volumeMounts:
             - name: config-volume
               mountPath: /app/config

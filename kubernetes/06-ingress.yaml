@@ -45,14 +45,21 @@ spec:
     - host: ${DOMAIN}
       http:
         paths:
-          # 1. Spring Boot API
-          - path: /kms
+          # 1. Spring Boot API (controllers are mapped at /api/v1/** and /public/**)
+          - path: /api
             pathType: Prefix
             backend:
               service:
-                name: spring-boot-app # Ensure this matches your Service name
+                name: spring-boot-app
                 port:
-                  number: 9080
+                  number: 80
+          - path: /public
+            pathType: Prefix
+            backend:
+              service:
+                name: spring-boot-app
+                port:
+                  number: 80
           
           # 2. React Frontend
           - path: /

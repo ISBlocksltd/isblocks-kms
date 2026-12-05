@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Configuration - Change these to match your environment
-KC_URL="https://kms1.isblocks"  # Use "https://kms1.isblocks" for Keycloak 18+
+KC_URL="https://kms1.isblocks/auth"  # Use "https://kms1.isblocks" for Keycloak 18+
 ADMIN_USER="admin"
 ADMIN_PASS="admin"
 REALM="isblockskms"
