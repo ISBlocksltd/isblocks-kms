@@ -36,12 +36,8 @@ cat "$CANAME.crt" >> "$DOMAIN.chain.crt"
 cp "$DOMAIN.chain.crt" tls.crt
 cp "$DOMAIN.key" tls.key
 
-openssl pkcs12 -export -in "$DOMAIN.chain.crt" -inkey "$DOMAIN.key" -passout pass:serverpwd -out "$DOMAIN.p12"
-keytool -storepass changeit -importcert -file "$CANAME.crt" -keystore "$CANAME.jks" -alias "$CANAME" -noprompt
-keytool -importkeystore -srckeystore "$CANAME.jks" -srcstorepass changeit -destkeystore "$CANAME.p12" -srcstoretype JKS -deststoretype PKCS12 -deststorepass changeit
-keytool -importkeystore -srckeystore "$DOMAIN.p12" -srcstoretype pkcs12 -srcstorepass serverpwd -destkeystore "$DOMAIN.jks" -deststoretype jks -deststorepass serverpwd -noprompt
-
 export DOMAIN
+
 
 echo "Creating namespace and TLS secret for $DOMAIN..."
 kubectl apply -f "$KUBERNETES_DIR/00-namespace.yaml"

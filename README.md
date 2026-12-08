@@ -265,7 +265,7 @@ Including:
 - `<DOMAIN>.key`
 - `tls.crt`
 - `tls.key`
-- PKCS12/JKS files
+
 
 ## Verify Kubernetes deployment
 After the script completes, you can also run:
