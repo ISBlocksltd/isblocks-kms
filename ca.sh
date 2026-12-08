@@ -7,6 +7,15 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
 KUBERNETES_DIR="$SCRIPT_DIR/kubernetes"
 NAMESPACE="keycloak"
 
+if command -v kubectl >/dev/null 2>&1; then
+    KUBECTL="kubectl"
+elif command -v microk8s >/dev/null 2>&1; then
+    KUBECTL="microk8s kubectl"
+else
+    echo "Error: neither kubectl nor microk8s is available in PATH"
+    exit 1
+fi
+
 if [ -z "$CANAME" ] || [ -z "$DOMAIN" ]; then
     echo "Usage: $0 <CANAME> <DOMAIN NAME>"
     exit 1
@@ -40,33 +49,33 @@ export DOMAIN
 
 
 echo "Creating namespace and TLS secret for $DOMAIN..."
-kubectl apply -f "$KUBERNETES_DIR/00-namespace.yaml"
-kubectl -n "$NAMESPACE" create secret tls keycloak-tls \
+$KUBECTL apply -f "$KUBERNETES_DIR/00-namespace.yaml"
+$KUBECTL -n "$NAMESPACE" create secret tls keycloak-tls \
     --cert=tls.crt \
     --key=tls.key \
-    --dry-run=client -o yaml | kubectl apply -f -
+    --dry-run=client -o yaml | $KUBECTL apply -f -
 
 echo "Applying Kubernetes manifests for $DOMAIN..."
 for f in "$KUBERNETES_DIR"/*.yaml; do
     if [ "$f" = "$KUBERNETES_DIR/00-namespace.yaml" ]; then
         continue
     fi
-    envsubst '${DOMAIN}' < "$f" | kubectl apply -f -
+    envsubst '${DOMAIN}' < "$f" | $KUBECTL apply -f -
 done
 
 echo "Waiting for deployments to roll out..."
-kubectl -n "$NAMESPACE" rollout status deployment/keycloak-postgresql --timeout=300s
-kubectl -n "$NAMESPACE" rollout status deployment/keycloak --timeout=300s
-kubectl -n "$NAMESPACE" rollout status deployment/spring-boot-app --timeout=300s
-kubectl -n "$NAMESPACE" rollout status deployment/isblocks-react-dashboard --timeout=300s
+$KUBECTL -n "$NAMESPACE" rollout status deployment/keycloak-postgresql --timeout=300s
+$KUBECTL -n "$NAMESPACE" rollout status deployment/keycloak --timeout=300s
+$KUBECTL -n "$NAMESPACE" rollout status deployment/spring-boot-app --timeout=300s
+$KUBECTL -n "$NAMESPACE" rollout status deployment/isblocks-react-dashboard --timeout=300s
 
 echo "Current pods:"
-kubectl -n "$NAMESPACE" get pods -o wide
+$KUBECTL -n "$NAMESPACE" get pods -o wide
 
 echo "Current services:"
-kubectl -n "$NAMESPACE" get svc
+$KUBECTL -n "$NAMESPACE" get svc
 
 echo "Current ingresses:"
-kubectl -n "$NAMESPACE" get ingress
+$KUBECTL -n "$NAMESPACE" get ingress
 
 echo "Kubernetes deployment completed successfully for $DOMAIN."

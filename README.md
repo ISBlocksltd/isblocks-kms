@@ -110,10 +110,10 @@ Expected services:
 ## Prerequisites
 Install and configure:
 - Kubernetes cluster
-- `kubectl`
+- `kubectl` or MicroK8s
 - `openssl`
-- `keytool`
 - `envsubst`
+
 
 The Kubernetes deployment files are under:
 - `kubernetes/`
@@ -234,6 +234,11 @@ If your GHCR images are private, create an image pull secret and update the depl
 
 ## Generate certificates and deploy manifests
 Use `ca.sh` from the repository root:
+
+Note:
+- `ca.sh` uses `kubectl` if it is available
+- if `kubectl` is not installed but `microk8s` is available, it automatically uses `microk8s kubectl`
+
 
 ```bash
 bash ca.sh <CA_NAME> <DOMAIN>
