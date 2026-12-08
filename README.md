@@ -124,6 +124,8 @@ The manifests assume:
 - ingress class: `public`
 - images are available from GHCR
 - a TLS secret named `keycloak-tls` is used by ingress and Keycloak
+- PostgreSQL is used for both Keycloak and the Spring Boot application
+
 
 ## Verify or create namespace
 Check whether the namespace already exists:
@@ -258,6 +260,10 @@ What `ca.sh` does:
 4. applies `kubernetes/*.yaml` relative to the script
 5. waits for deployment rollout
 6. prints pods, services, and ingress resources
+
+The Kubernetes deployment uses PostgreSQL only.
+FerretDB and MongoDB are not part of this deployment flow.
+
 
 ## TLS artifacts generated
 Certificates are created under:
