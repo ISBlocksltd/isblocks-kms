@@ -15,8 +15,11 @@ spec:
     spec:
       initContainers:
         - name: wait-for-db
-          image: docker.io/library/busybox:1.36.1
-          command: ['sh', '-c', 'until nc -vz keycloak-postgresql 5432; do echo waiting for db; sleep 2; done;']
+          image: docker.io/library/postgres:17
+          command:
+            - sh
+            - -c
+            - until pg_isready -h keycloak-postgresql -p 5432 -U keycloak -d postgres; do echo waiting for db; sleep 2; done;
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.0
@@ -61,16 +64,24 @@ spec:
               containerPort: 8080
             - name: https
               containerPort: 8443
-          readinessProbe:
+          startupProbe:
             tcpSocket:
               port: 8443
             initialDelaySeconds: 20
             periodSeconds: 10
-          livenessProbe:
+            failureThreshold: 18
+          readinessProbe:
             tcpSocket:
               port: 8443
             initialDelaySeconds: 40
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: 8443
+            initialDelaySeconds: 80
             periodSeconds: 20
+            failureThreshold: 6
           resources:
             requests:
               cpu: 250m

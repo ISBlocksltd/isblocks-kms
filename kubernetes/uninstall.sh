@@ -58,4 +58,6 @@ else
     echo "Keeping namespace '$NAMESPACE'."
 fi
 
+rm -rf /opt/isblocks/ca/isblocks-ca
+
 echo "Uninstall completed."
