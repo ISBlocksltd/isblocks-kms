@@ -125,14 +125,102 @@ The manifests assume:
 - images are available from GHCR
 - a TLS secret named `keycloak-tls` is used by ingress and Keycloak
 
-Check ingress classes:
+## Verify or create namespace
+Check whether the namespace already exists:
+
+```bash
+kubectl get namespace keycloak
+```
+
+Create it manually if needed:
+
+```bash
+kubectl create namespace keycloak
+```
+
+Note:
+- `ca.sh` already applies `kubernetes/00-namespace.yaml`
+- manual creation is only needed if you want to pre-create or verify it yourself
+
+## Verify ingress class
+Check available ingress classes:
 
 ```bash
 kubectl get ingressclass
 ```
 
-Make sure `public` exists, or update:
+Check the `public` ingress class specifically:
+
+```bash
+kubectl get ingressclass public
+```
+
+If `public` does not exist, your manifests will not route traffic correctly unless you:
+- create an ingress class named `public`, or
+- change `kubernetes/06-ingress.yaml` to use the ingress class available in your cluster
+
+Example common ingress classes you might see:
+- `nginx`
+- `traefik`
+- `public`
+
+If your cluster uses `nginx` instead of `public`, update the ingress manifest accordingly.
+
+## Example: install an ingress controller and provide `public`
+One common approach is to install the NGINX ingress controller and then create an ingress class named `public` that points to it.
+
+### 1. Install ingress-nginx
+```bash
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/cloud/deploy.yaml
+```
+
+Wait for the controller to become ready:
+
+```bash
+kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=300s
+```
+
+### 2. Check the controller class name
+```bash
+kubectl get ingressclass
+```
+
+In many clusters you will see an ingress class such as:
+- `nginx`
+
+### 3. Create an ingress class named `public`
+If your manifests require `public`, create it like this:
+
+```bash
+cat <<EOF | kubectl apply -f -
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: public
+spec:
+  controller: k8s.io/ingress-nginx
+EOF
+```
+
+Verify it exists:
+
+```bash
+kubectl get ingressclass public
+```
+
+### 4. Alternative: use the existing `nginx` class instead
+Instead of creating `public`, you can change:
 - `kubernetes/06-ingress.yaml`
+
+from:
+- `ingressClassName: public`
+
+to:
+- `ingressClassName: nginx`
+
+and update any matching annotation usage if needed.
+
+
 
 ## Configure Kubernetes secrets
 Edit:
