@@ -40,6 +40,8 @@ services:
 
   spring-boot-app:
     image: ghcr.io/isblocksltd/isblocks-spring-kms:latest
+    env_file:
+      - ./app-secrets.env
     environment:
       - SPRING_CONFIG_IMPORT=optional:file:/app/config/application.properties
     volumes:
