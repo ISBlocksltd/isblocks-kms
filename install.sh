@@ -89,13 +89,13 @@ fi
 # Apply database bootstrap resources first
 $KUBECTL apply -f "$KUBERNETES_DIR/01-pvc.yaml"
 $KUBECTL apply -f "$KUBERNETES_DIR/04-postgresql-secret.yaml"
-$KUBECTL apply -f "$KUBERNETES_DIR/04-keycloak-postgresql-deployment.yaml"
+$KUBECTL apply -f "$KUBERNETES_DIR/05-keycloak-postgresql-deployment.yaml"
 $KUBECTL -n "$NAMESPACE" rollout status deployment/keycloak-postgresql --timeout=300s
 
 # Apply remaining manifests
 for f in "$KUBERNETES_DIR"/*.yaml; do
     case "$f" in
-        "$KUBERNETES_DIR/00-namespace.yaml"|"$KUBERNETES_DIR/01-pvc.yaml"|"$KUBERNETES_DIR/04-postgresql-secret.yaml"|"$KUBERNETES_DIR/04-keycloak-postgresql-deployment.yaml")
+        "$KUBERNETES_DIR/00-namespace.yaml"|"$KUBERNETES_DIR/01-pvc.yaml"|"$KUBERNETES_DIR/04-postgresql-secret.yaml"|"$KUBERNETES_DIR/05-keycloak-postgresql-deployment.yaml")
             continue
             ;;
     esac

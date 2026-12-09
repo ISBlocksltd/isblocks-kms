@@ -19,9 +19,9 @@ data:
     \\$\
     BEGIN
       IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'isblocks') THEN
-        CREATE ROLE isblocks LOGIN PASSWORD '${ISBLOCKS_DB_PASSWORD}';
+        CREATE ROLE isblocks LOGIN PASSWORD '${SPRING_DATASOURCE_PASSWORD}';
       ELSE
-        ALTER ROLE isblocks WITH LOGIN PASSWORD '${ISBLOCKS_DB_PASSWORD}';
+        ALTER ROLE isblocks WITH LOGIN PASSWORD '${SPRING_DATASOURCE_PASSWORD}';
       END IF;
     END
     \\$;
@@ -57,11 +57,11 @@ spec:
                 secretKeyRef:
                   name: postgresql-secrets
                   key: POSTGRES_PASSWORD
-            - name: ISBLOCKS_DB_PASSWORD
+            - name: SPRING_DATASOURCE_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: postgresql-secrets
-                  key: ISBLOCKS_DB_PASSWORD
+                  key: SPRING_DATASOURCE_PASSWORD
             - name: POSTGRES_DB
               value: keycloak
             - name: PGDATA

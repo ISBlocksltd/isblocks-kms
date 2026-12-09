@@ -159,7 +159,9 @@ kubectl get ingressclass public
 
 If `public` does not exist, your manifests will not route traffic correctly unless you:
 - create an ingress class named `public`, or
-- change `kubernetes/06-ingress.yaml` to use the ingress class available in your cluster
+- change `kubernetes/10-ingress.yaml` to use the ingress class available in your cluster
+
+
 
 Example common ingress classes you might see:
 - `nginx`
@@ -212,7 +214,9 @@ kubectl get ingressclass public
 
 ### 4. Alternative: use the existing `nginx` class instead
 Instead of creating `public`, you can change:
-- `kubernetes/06-ingress.yaml`
+- `kubernetes/10-ingress.yaml`
+
+
 
 from:
 - `ingressClassName: public`
@@ -226,7 +230,8 @@ and update any matching annotation usage if needed.
 
 ## Configure Kubernetes secrets
 Edit:
-- `kubernetes/07-app-secret.yaml`
+- `kubernetes/08-app-secret.yaml`
+
 
 Replace placeholder values:
 - `REPLACE_ME_SENDGRID_PASSWORD`
@@ -302,7 +307,8 @@ kubectl -n keycloak logs deployment/isblocks-react-dashboard
 
 ## Sensitive configuration
 Sensitive values have been moved out of the Kubernetes ConfigMap and Docker application properties into:
-- Kubernetes Secret: `kubernetes/07-app-secret.yaml`
+- Kubernetes Secret: `kubernetes/08-app-secret.yaml`
+
 - Docker env file: `docker/app-secrets.env`
 
 Do not commit real secrets into source control.
@@ -328,6 +334,7 @@ docker compose up -d
 
 ## Kubernetes
 ```bash
-# edit kubernetes/07-app-secret.yaml first
+# edit kubernetes/08-app-secret.yaml first
+
 bash ca.sh isblocks-ca kms1.example.com
 ```
