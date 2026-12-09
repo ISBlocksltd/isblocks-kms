@@ -21,6 +21,20 @@ if [ -z "$CANAME" ] || [ -z "$DOMAIN" ]; then
     exit 1
 fi
 
+confirm() {
+    local prompt="$1"
+    local response
+    read -r -p "$prompt [y/N]: " response
+    case "$response" in
+        [yY]|[yY][eE][sS])
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
 mkdir -p "/opt/isblocks/ca/$CANAME"
 cd "/opt/isblocks/ca/$CANAME"
 
@@ -56,6 +70,21 @@ $KUBECTL -n "$NAMESPACE" create secret tls keycloak-tls \
     --dry-run=client -o yaml | $KUBECTL apply -f -
 
 echo "Applying Kubernetes manifests for $DOMAIN..."
+
+# Database bootstrap only runs on a fresh PostgreSQL data directory.
+if $KUBECTL -n "$NAMESPACE" get pvc keycloak-pvc >/dev/null 2>&1; then
+    echo "PersistentVolumeClaim 'keycloak-pvc' already exists."
+    echo "PostgreSQL init scripts in /docker-entrypoint-initdb.d only run on first initialization of an empty data directory."
+    echo "If you changed database bootstrap logic (databases/users/passwords), you must recreate the PVC for those changes to take effect."
+    if confirm "Delete PVC 'keycloak-pvc' and reinitialize PostgreSQL data? This will destroy existing database data"; then
+        $KUBECTL -n "$NAMESPACE" scale deployment/keycloak --replicas=0 --ignore-not-found=true || true
+        $KUBECTL -n "$NAMESPACE" scale deployment/spring-boot-app --replicas=0 --ignore-not-found=true || true
+        $KUBECTL -n "$NAMESPACE" scale deployment/keycloak-postgresql --replicas=0 --ignore-not-found=true || true
+        $KUBECTL -n "$NAMESPACE" delete pvc keycloak-pvc --ignore-not-found=true
+    else
+        echo "Keeping existing PVC. Database bootstrap scripts may not run if PostgreSQL was already initialized."
+    fi
+fi
 
 # Apply database bootstrap resources first
 $KUBECTL apply -f "$KUBERNETES_DIR/01-pvc.yaml"
