@@ -24,7 +24,12 @@ data:
       psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE ROLE isblocks LOGIN PASSWORD '$SPRING_DATASOURCE_PASSWORD'"
     fi
 
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER DATABASE isblocks OWNER TO isblocks"
     psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "GRANT ALL PRIVILEGES ON DATABASE isblocks TO isblocks"
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d isblocks -c "ALTER SCHEMA public OWNER TO isblocks"
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d isblocks -c "GRANT ALL ON SCHEMA public TO isblocks"
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d isblocks -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO isblocks"
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d isblocks -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO isblocks"
 ---
 apiVersion: apps/v1
 kind: Deployment
