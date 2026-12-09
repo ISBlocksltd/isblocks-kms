@@ -16,10 +16,16 @@ spec:
       initContainers:
         - name: wait-for-db
           image: docker.io/library/postgres:17
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-secrets
+                  key: POSTGRES_PASSWORD
           command:
             - sh
             - -c
-            - until pg_isready -h keycloak-postgresql -p 5432 -U keycloak -d postgres; do echo waiting for db; sleep 2; done;
+            - until PGPASSWORD="$POSTGRES_PASSWORD" pg_isready -h keycloak-postgresql -p 5432 -U keycloak -d keycloak; do echo waiting for db; sleep 2; done;
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.0
@@ -35,11 +41,14 @@ spec:
             - name: KC_DB
               value: postgres
             - name: KC_DB_URL
-              value: "jdbc:postgresql://keycloak-postgresql:5432/postgres"
+              value: "jdbc:postgresql://keycloak-postgresql:5432/keycloak"
             - name: KC_DB_USERNAME
               value: keycloak
             - name: KC_DB_PASSWORD
-              value: password
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-secrets
+                  key: KC_DB_PASSWORD
             - name: KC_HOSTNAME
               value: ${DOMAIN}
             - name: KC_HTTPS_CERTIFICATE_FILE

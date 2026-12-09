@@ -1,1 +1,4 @@
-CREATE DATABASE isblocks_kms;
+CREATE DATABASE keycloak;
+CREATE DATABASE isblocks;
+CREATE USER isblocks WITH ENCRYPTED PASSWORD 'isblocks';
+GRANT ALL PRIVILEGES ON DATABASE isblocks TO isblocks;

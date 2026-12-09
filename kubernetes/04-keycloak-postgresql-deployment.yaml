@@ -1,12 +1,33 @@
-# Creates the application database next to Keycloak's "postgres" database (first init only)
+# Creates the Keycloak and ISBlocks application databases on first init only
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: keycloak-postgresql-init
   namespace: keycloak
 data:
-  init-kms-db.sql: |
-    CREATE DATABASE isblocks_kms;
+  init-kms-db.sh: |
+    #!/bin/sh
+    set -eu
+
+    export PGPASSWORD="$POSTGRES_PASSWORD"
+
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" <<EOF
+    SELECT 'CREATE DATABASE isblocks'
+    WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'isblocks')\gexec
+
+    DO
+    \\$\
+    BEGIN
+      IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'isblocks') THEN
+        CREATE ROLE isblocks LOGIN PASSWORD '${ISBLOCKS_DB_PASSWORD}';
+      ELSE
+        ALTER ROLE isblocks WITH LOGIN PASSWORD '${ISBLOCKS_DB_PASSWORD}';
+      END IF;
+    END
+    \\$;
+
+    GRANT ALL PRIVILEGES ON DATABASE isblocks TO isblocks;
+    EOF
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -32,27 +53,36 @@ spec:
             - name: POSTGRES_USER
               value: keycloak
             - name: POSTGRES_PASSWORD
-              value: password
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-secrets
+                  key: POSTGRES_PASSWORD
+            - name: ISBLOCKS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-secrets
+                  key: ISBLOCKS_DB_PASSWORD
             - name: POSTGRES_DB
-              value: postgres
+              value: keycloak
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata   # avoid lost+found at the volume root
           ports:
             - containerPort: 5432
           readinessProbe:
             exec:
-              command: ["pg_isready", "-U", "keycloak", "-d", "postgres"]
+              command: ["pg_isready", "-U", "keycloak", "-d", "keycloak"]
             initialDelaySeconds: 10
             periodSeconds: 5
           volumeMounts:
             - name: db-data
               mountPath: /var/lib/postgresql/data
-            - name: init-sql
+            - name: init-script
               mountPath: /docker-entrypoint-initdb.d
       volumes:
         - name: db-data
           persistentVolumeClaim:
             claimName: keycloak-pvc
-        - name: init-sql
+        - name: init-script
           configMap:
             name: keycloak-postgresql-init
+            defaultMode: 0755

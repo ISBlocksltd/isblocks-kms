@@ -1,16 +1,16 @@
 services:
-  # PostgreSQL backing Keycloak and the KMS app (isblocks_kms created by init-kms-db.sql)
+  # PostgreSQL backing Keycloak and the KMS app (keycloak and isblocks created by init-kms-db.sql)
   keycloak-postgresql:
     image: postgres:17
     environment:
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: password
-      POSTGRES_DB: postgres
+      POSTGRES_DB: keycloak
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./init-kms-db.sql:/docker-entrypoint-initdb.d/init-kms-db.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U keycloak -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -23,7 +23,7 @@ services:
     command: ["start"]
     environment:
       KC_DB: postgres
-      KC_DB_URL: "jdbc:postgresql://keycloak-postgresql:5432/postgres"
+      KC_DB_URL: "jdbc:postgresql://keycloak-postgresql:5432/keycloak"
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: password
       KC_HOSTNAME: kms1.isblocks

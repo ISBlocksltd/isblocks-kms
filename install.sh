@@ -56,10 +56,19 @@ $KUBECTL -n "$NAMESPACE" create secret tls keycloak-tls \
     --dry-run=client -o yaml | $KUBECTL apply -f -
 
 echo "Applying Kubernetes manifests for $DOMAIN..."
+
+# Apply database bootstrap resources first
+$KUBECTL apply -f "$KUBERNETES_DIR/04-postgresql-secret.yaml"
+$KUBECTL apply -f "$KUBERNETES_DIR/04-keycloak-postgresql-deployment.yaml"
+$KUBECTL -n "$NAMESPACE" rollout status deployment/keycloak-postgresql --timeout=300s
+
+# Apply remaining manifests
 for f in "$KUBERNETES_DIR"/*.yaml; do
-    if [ "$f" = "$KUBERNETES_DIR/00-namespace.yaml" ]; then
-        continue
-    fi
+    case "$f" in
+        "$KUBERNETES_DIR/00-namespace.yaml"|"$KUBERNETES_DIR/04-postgresql-secret.yaml"|"$KUBERNETES_DIR/04-keycloak-postgresql-deployment.yaml")
+            continue
+            ;;
+    esac
     envsubst '${DOMAIN}' < "$f" | $KUBECTL apply -f -
 done
 
