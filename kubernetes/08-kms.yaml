@@ -47,7 +47,7 @@ spec:
             - name: SPRING_DATASOURCE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: spring-boot-app-secrets
+                  name: postgresql-secrets
                   key: SPRING_DATASOURCE_PASSWORD
             - name: SPRING_MAIL_USERNAME
               valueFrom:
