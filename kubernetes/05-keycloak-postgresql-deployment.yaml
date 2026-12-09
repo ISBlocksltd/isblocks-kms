@@ -14,20 +14,17 @@ data:
     psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" <<EOF
     SELECT 'CREATE DATABASE isblocks'
     WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'isblocks')\gexec
-
-    DO
-    \\$\
-    BEGIN
-      IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'isblocks') THEN
-        CREATE ROLE isblocks LOGIN PASSWORD '${SPRING_DATASOURCE_PASSWORD}';
-      ELSE
-        ALTER ROLE isblocks WITH LOGIN PASSWORD '${SPRING_DATASOURCE_PASSWORD}';
-      END IF;
-    END
-    \\$;
-
-    GRANT ALL PRIVILEGES ON DATABASE isblocks TO isblocks;
     EOF
+
+    ROLE_EXISTS=$(psql -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'isblocks'")
+
+    if [ "$ROLE_EXISTS" = "1" ]; then
+      psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER ROLE isblocks WITH LOGIN PASSWORD '$SPRING_DATASOURCE_PASSWORD'"
+    else
+      psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE ROLE isblocks LOGIN PASSWORD '$SPRING_DATASOURCE_PASSWORD'"
+    fi
+
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "GRANT ALL PRIVILEGES ON DATABASE isblocks TO isblocks"
 ---
 apiVersion: apps/v1
 kind: Deployment
